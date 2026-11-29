@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.10.1 — 2026-11-29
+
+- Job-sheet popup surface, blur, border and shadow follow Home Assistant theme dialog tokens, with a card-surface fallback.
+
 ## 0.10.0 — 2026-11-25
 
 - Add Spanish language support across the card UI, dock controls, configuration editor and live option labels.
