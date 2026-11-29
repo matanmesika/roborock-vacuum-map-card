@@ -273,8 +273,11 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   max-height: min(820px, calc(100vh - 48px));
   overflow: hidden;
   border-radius: 24px;
-  background: var(--rvm-surface);
-  box-shadow: 0 22px 70px rgba(0, 0, 0, 0.32);
+  background: var(--ha-dialog-surface-background, var(--rvm-surface));
+  -webkit-backdrop-filter: var(--ha-dialog-surface-backdrop-filter, var(--ha-card-backdrop-filter, none));
+  backdrop-filter: var(--ha-dialog-surface-backdrop-filter, var(--ha-card-backdrop-filter, none));
+  border: var(--ha-card-border-width, 1px) solid var(--ha-card-border-color, var(--rvm-border));
+  box-shadow: var(--dialog-box-shadow, 0 22px 70px rgba(0, 0, 0, 0.32));
 
   header { display: flex; justify-content: space-between; gap: 16px; padding: 24px 24px 14px; }
   h2, h3, p { margin: 0; }
