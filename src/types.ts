@@ -80,7 +80,7 @@ export interface HomeAssistant {
   areas?: Record<string, HassArea>;
   entities?: Record<string, HassEntityRegistryDisplayEntry>;
   devices?: Record<string, HassDevice>;
-  config?: { version: string };
+  config?: { version: string; time_zone?: string };
   user?: { is_admin: boolean };
   callWS?: <T>(message: Record<string, unknown>) => Promise<T>;
   /** Registered services, with script fields. */
