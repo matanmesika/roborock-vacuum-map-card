@@ -461,7 +461,22 @@ select option, select optgroup { color: #1c1c1e; background-color: #fff; }
 .schedule-form h4 { margin: 0 0 12px; font-size: 15px; }
 .schedule-form .mode-settings { margin-top: 14px; }
 .schedule-form .mode-settings > .app-field + .app-field { margin-top: 20px; }
-.schedule-time input { width: 100%; min-height: 46px; padding: 8px 12px; border: 1px solid var(--rvm-border); border-radius: 12px; color: var(--rvm-text); background: var(--rvm-surface); font: inherit; font-size: 18px; font-weight: 700; color-scheme: light dark; }
+.time-wheel-field { position: relative; }
+.time-wheel-button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 46px; padding: 8px 12px; border: 1px solid var(--rvm-border); border-radius: 12px; color: var(--rvm-text); background: var(--rvm-surface); font: inherit; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; }
+.time-wheel-button svg { width: 17px; height: 17px; color: var(--rvm-muted); }
+.time-wheel-button.active { border-color: var(--rvm-accent); box-shadow: inset 0 0 0 1px var(--rvm-accent); }
+/* The dropdown sits over the form under the field, like a native picker, instead of pushing the form down. */
+.time-wheel-pop { position: absolute; z-index: 30; top: calc(100% + 6px); inset-inline-start: 0; width: 230px; max-width: 100%; padding: 6px; border: 1px solid var(--rvm-border); border-radius: 18px; background: var(--rvm-surface); box-shadow: 0 14px 40px rgb(0 0 0 / 35%); animation: time-wheel-in 0.14s ease-out; }
+@keyframes time-wheel-in { from { opacity: 0; transform: translateY(-4px); } }
+.time-wheel { position: relative; display: flex; align-items: center; justify-content: center; gap: 2px; height: 180px; overflow: hidden; border-radius: 14px; }
+.time-wheel-band { position: absolute; top: 72px; right: 4px; left: 4px; height: 36px; border-radius: 10px; background: color-mix(in srgb, var(--rvm-text) 12%, transparent); pointer-events: none; }
+.time-wheel-col { position: relative; width: 44px; height: 180px; overflow-y: scroll; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); }
+.time-wheel-col::-webkit-scrollbar { display: none; }
+.time-wheel-pad { height: 72px; }
+.time-wheel-item { height: 36px; line-height: 36px; color: var(--rvm-text); font-size: 18px; font-variant-numeric: tabular-nums; text-align: center; opacity: 0.45; scroll-snap-align: center; cursor: pointer; user-select: none; }
+.time-wheel-item.active { font-weight: 700; opacity: 1; }
+.time-wheel-unit { position: relative; z-index: 1; min-width: 34px; color: var(--rvm-text); font-size: 14px; font-weight: 600; }
+.schedule-once-hint { display: block; margin-top: 6px; color: var(--rvm-muted); font-size: 12px; }
 .schedule-days { gap: 2px; padding: 3px; }
 .schedule-days button { padding: 7px 1px; font-size: 11.5px; text-overflow: clip; }
 .schedule-days button.active { color: var(--rvm-on-accent); background: var(--rvm-accent); }
