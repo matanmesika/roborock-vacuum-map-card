@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { configFixture, createHass } from './test/fixtures';
-import { scheduleSummary, roomToggle, isWaterFlow, actionFor, cardSchedules, isSimpleSchedule, scheduleActions, schedulePayload, scriptFields, weekdayList, weekdaySet, type SchedulerItem } from './schedules';
+import { scheduleSummary, roomToggle, isWaterFlow, actionFor, cardSchedules, isOnceSchedule, isSimpleSchedule, nextScheduleDate, scheduleActions, schedulePayload, scriptFields, weekdayList, weekdaySet, type SchedulerItem } from './schedules';
+import { hhmm, wheelIndex } from './time-wheel';
 
 const vacAndMop = { name: 'Vac & Mop', script: 'script.clean', data: { cleaning_mode: 'vac_and_mop' } };
 const vacuum = { name: 'Vacuum', script: 'script.clean', data: { cleaning_mode: 'vacuum' }, fields: ['suction'] };
@@ -71,6 +72,37 @@ describe('schedules', () => {
       timeslots: [{ start: '04:00:00', actions: [{ service: 'script.clean', service_data: { cleaning_mode: 'vac_and_mop', kitchen: 'skip', job_source: 'Scheduled' } }] }],
       repeat_type: 'repeat',
     });
+  });
+
+  it('saves a schedule with no days as a one-time schedule at the next start time', () => {
+    // 2026-12-18 22:30 in Jerusalem (UTC+2).
+    const now = new Date('2026-12-18T20:30:00Z');
+    expect(nextScheduleDate('23:00', now, 'Asia/Jerusalem')).toBe('2026-12-18');
+    expect(nextScheduleDate('22:30', now, 'Asia/Jerusalem')).toBe('2026-12-19');
+    expect(nextScheduleDate('07:00', now, 'Asia/Jerusalem')).toBe('2026-12-19');
+    expect(schedulePayload({ action: 0, time: '07:00', days: new Set(), values: {} }, vacAndMop, undefined, now, 'Asia/Jerusalem')).toEqual({
+      weekdays: ['daily'],
+      timeslots: [{ start: '07:00:00', actions: [{ service: 'script.clean', service_data: { cleaning_mode: 'vac_and_mop' } }] }],
+      repeat_type: 'single',
+      start_date: '2026-12-19',
+    });
+    // Editing a one-time schedule keeps it one-time, and a later date it already had.
+    const once = item({ repeat_type: 'single', start_date: '2026-12-25' });
+    expect(isOnceSchedule(once)).toBe(true);
+    expect(schedulePayload({ action: 0, time: '07:00', days: new Set(), values: {} }, vacAndMop, once, now, 'Asia/Jerusalem')).toMatchObject({ repeat_type: 'single', start_date: '2026-12-25', weekdays: ['daily'] });
+    // Picking days turns it into a repeating schedule that starts today.
+    expect(schedulePayload({ action: 0, time: '07:00', days: new Set(['mon']), values: {} }, vacAndMop, once, now, 'Asia/Jerusalem')).toMatchObject({ repeat_type: 'repeat', start_date: null, weekdays: ['mon'] });
+    // A repeating schedule with its days untouched stays as it was.
+    expect(schedulePayload({ action: 0, time: '07:00', values: {} }, vacAndMop, item(), now)).not.toHaveProperty('start_date');
+  });
+
+  it('reads the 24-hour wheel', () => {
+    expect(hhmm('07:05')).toEqual([7, 5]);
+    expect(hhmm('25:70')).toEqual([23, 59]);
+    expect(hhmm('')).toEqual([0, 0]);
+    expect(wheelIndex(21 * 36 + 10, 24)).toBe(21);
+    expect(wheelIndex(99999, 24)).toBe(23);
+    expect(wheelIndex(-5, 60)).toBe(0);
   });
 
   it('reads rooms, water flow and a summary from the script fields', () => {
