@@ -2,6 +2,7 @@ import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { AppIcon } from './AppIcon';
 import { HaIcon } from './HaIcon';
+import { TimeWheel } from './TimeWheel';
 import { t, tf, type TranslationKey } from '../i18n';
 import { WATER_FLOW_ORDER, waterLevel } from '../water';
 import {
@@ -9,6 +10,7 @@ import {
   appFieldRank,
   cardSchedules,
   initialValues,
+  isOnceSchedule,
   isSimpleSchedule,
   isWaterFlow,
   roomToggle,
@@ -47,7 +49,9 @@ const DAY_KEYS: Record<Weekday, TranslationKey> = {
   sun: 'daySun',
 };
 
-function daysText(language: Language | undefined, weekdays: string[]): string {
+function daysText(language: Language | undefined, item: SchedulerItem): string {
+  if (isOnceSchedule(item)) return [t(language, 'scheduleOnce'), item.start_date].filter(Boolean).join(' ');
+  const weekdays = item.weekdays;
   if (weekdays.includes('daily')) return t(language, 'scheduleEveryDay');
   if (weekdays.length === 1 && weekdays[0] === 'workday') return t(language, 'scheduleWorkdays');
   if (weekdays.length === 1 && weekdays[0] === 'weekend') return t(language, 'scheduleWeekend');
@@ -280,7 +284,9 @@ function ScheduleForm({
     return {
       action,
       time: existing ? existing.timeslots[0].start.slice(0, 5) : '09:00',
-      days: existing ? undefined : new Set(WEEKDAYS),
+      // New schedules start with no day selected; saved like that they run once. A one-time
+      // schedule opens with no day selected too, so saving it again keeps it one-time.
+      days: !existing || isOnceSchedule(existing) ? new Set<Weekday>() : undefined,
       values: initialValues(scriptFields(hass, actions[action]), slotAction?.service_data),
     };
   });
@@ -290,7 +296,7 @@ function ScheduleForm({
   const otherFields = fields.filter((entry) => !roomFields.includes(entry)).sort((a, b) => appFieldRank(a[1]) - appFieldRank(b[1]));
   const days = draft.days ?? weekdaySet(existing?.weekdays ?? []);
   const missing = fields.some(([key, field]) => field.required && (draft.values[key] === undefined || draft.values[key] === ''));
-  const valid = /^\d{2}:\d{2}$/.test(draft.time) && days.size > 0 && !missing;
+  const valid = /^\d{2}:\d{2}$/.test(draft.time) && !missing;
   const setValue = (key: string, value: unknown) => setDraft((current) => ({ ...current, values: { ...current.values, [key]: value } }));
 
   return (
@@ -324,18 +330,16 @@ function ScheduleForm({
         </div>
       )}
       <section className="mode-settings">
-        <label className="field app-field schedule-time">
+        <div className="field app-field schedule-time">
           <span>{t(language, 'scheduleTime')}</span>
-          <input
-            type="time"
-            aria-label={t(language, 'scheduleTime')}
+          <TimeWheel
             value={draft.time}
-            onInput={(event) => {
-              const time = (event.target as HTMLInputElement).value;
-              setDraft((current) => ({ ...current, time }));
-            }}
+            label={t(language, 'scheduleTime')}
+            hoursLabel={t(language, 'scheduleHours')}
+            minutesLabel={t(language, 'scheduleMinutes')}
+            onChange={(time) => setDraft((current) => ({ ...current, time }))}
           />
-        </label>
+        </div>
         <div className="field app-field">
           <span>{t(language, 'scheduleDays')}</span>
           <div className="option-strip schedule-days" role="group" aria-label={t(language, 'scheduleDays')}>
@@ -359,6 +363,7 @@ function ScheduleForm({
               );
             })}
           </div>
+          {days.size === 0 && <small className="schedule-once-hint">{t(language, 'scheduleOnceHint')}</small>}
         </div>
       </section>
       {otherFields.length > 0 ? (
@@ -448,7 +453,7 @@ export function ScheduleSection({ hass, config, language, onToast }: ScheduleSec
           busy={busy}
           onCancel={() => setEditing(undefined)}
           onSave={async (draft) => {
-            const payload = schedulePayload(draft, actions[draft.action], editing.item);
+            const payload = schedulePayload(draft, actions[draft.action], editing.item, new Date(), hassRef.current.config?.time_zone);
             const saved = await mutate(() => hassRef.current.callService('scheduler', editing.item ? 'edit' : 'add', payload), 'scheduleSaved');
             if (saved) setEditing(undefined);
           }}
@@ -469,7 +474,7 @@ export function ScheduleSection({ hass, config, language, onToast }: ScheduleSec
                 <HaIcon className="schedule-icon" icon={action?.icon ?? DEFAULT_ACTION_ICONS[Math.max(0, actions.indexOf(action as ScheduleActionConfig)) % DEFAULT_ACTION_ICONS.length]} />
                 <span className="schedule-text">
                   <strong>{title}</strong>
-                  <small>{[slot?.start.slice(0, 5), daysText(language, item.weekdays), next].filter(Boolean).join(' · ')}</small>
+                  <small>{[slot?.start.slice(0, 5), daysText(language, item), next].filter(Boolean).join(' · ')}</small>
                   {summary.length > 0 && <small className="schedule-summary">{summary.join(' · ')}</small>}
                   {!editable && <small>{t(language, 'scheduleOther')}</small>}
                 </span>
