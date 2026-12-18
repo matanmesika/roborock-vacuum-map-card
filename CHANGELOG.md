@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Schedules: the start time is picked on a 24-hour wheel (hours 00–23, minutes 00–59) that opens in a small dropdown under the field, instead of the browser's time input, which showed AM/PM on devices set to a 12-hour clock. Tap outside the dropdown to close it.
+- Schedules: new schedules start with no day selected. Saved without days, a schedule runs once at the next start time (Scheduler's one-time `single` repeat type, removed after it runs) and is listed as *Once*. Select days for a weekly schedule as before.
+
 ## 0.17.0 — 2026-12-17
 
 - Zoom and pan the map in Zone mode, so small zones can be drawn precisely on a phone (#34). The **+** / **−** buttons now work in Zone mode, a two-finger pinch zooms and pans, and on a computer Ctrl + mouse wheel or a trackpad pinch zooms, and middle-button or Shift + drag pans. One finger or a plain left-button drag still draws, moves or resizes the zone; a second finger landing mid-drag undoes that drag and becomes a pinch. A plain mouse wheel keeps scrolling the dashboard. The zone stays on the same spot of the map while zooming, also with `map_fit` and on zone-only cards. Thanks @Quanteneso.
