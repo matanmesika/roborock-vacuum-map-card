@@ -47,6 +47,8 @@ export interface SchedulerItem {
   weekdays: string[];
   timeslots: SchedulerTimeslot[];
   repeat_type?: string;
+  start_date?: string | null;
+  end_date?: string | null;
   name?: string | null;
   enabled?: boolean;
   timestamps?: string[];
@@ -130,7 +132,10 @@ export function weekdayList(days: Set<Weekday>): string[] {
 export interface ScheduleDraft {
   action: number;
   time: string;
-  /** Unset while the days of an existing schedule are untouched, so `workday` stays `workday`. */
+  /**
+   * Unset while the days of an existing schedule are untouched, so `workday` stays `workday`.
+   * Empty: the schedule runs once, at the next start time.
+   */
   days?: Set<Weekday>;
   values: Record<string, unknown>;
 }
@@ -145,8 +150,30 @@ export function initialValues(fields: Array<[string, ScriptField]>, data: Record
   return values;
 }
 
-/** Service data for `scheduler.add` or, with `existing`, `scheduler.edit`. Unknown keys of the existing schedule are kept. */
-export function schedulePayload(draft: ScheduleDraft, action: ScheduleActionConfig, existing?: SchedulerItem): Record<string, unknown> {
+/** A schedule that runs once (Scheduler removes it after it runs). */
+export function isOnceSchedule(item: SchedulerItem | undefined): boolean {
+  return item?.repeat_type === 'single';
+}
+
+/** The date (YYYY-MM-DD) a time next comes round in `timeZone`: today, or tomorrow if it has passed. */
+export function nextScheduleDate(time: string, now = new Date(), timeZone?: string): string {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en-GB', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+      .formatToParts(now)
+      .filter((part) => part.type !== 'literal')
+      .map((part) => [part.type, part.value]),
+  );
+  const date = new Date(Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day)));
+  if (time <= `${parts.hour}:${parts.minute}`) date.setUTCDate(date.getUTCDate() + 1);
+  return date.toISOString().slice(0, 10);
+}
+
+/**
+ * Service data for `scheduler.add` or, with `existing`, `scheduler.edit`. Unknown keys of the existing schedule are kept.
+ * No days selected makes a one-time schedule: it runs at the next start time (in `timeZone`, Home Assistant's) and the
+ * Scheduler then removes it.
+ */
+export function schedulePayload(draft: ScheduleDraft, action: ScheduleActionConfig, existing?: SchedulerItem, now = new Date(), timeZone?: string): Record<string, unknown> {
   const slot = existing?.timeslots[0];
   const previous = slot?.actions[0]?.service === action.script ? slot.actions[0].service_data ?? {} : {};
   const values = Object.fromEntries(Object.entries(draft.values).filter(([, value]) => value !== undefined && value !== ''));
@@ -158,11 +185,21 @@ export function schedulePayload(draft: ScheduleDraft, action: ScheduleActionConf
     delete slotRest.condition_type;
     delete slotRest.track_conditions;
   }
+  const once = draft.days ? draft.days.size === 0 : isOnceSchedule(existing);
   const payload: Record<string, unknown> = {
-    weekdays: draft.days ? weekdayList(draft.days) : existing?.weekdays ?? ['daily'],
+    weekdays: once ? ['daily'] : draft.days ? weekdayList(draft.days) : existing?.weekdays ?? ['daily'],
     timeslots: [{ ...slotRest, start: `${draft.time}:00`, actions: [{ service: action.script, service_data: { ...previous, ...action.data, ...values } }] }],
-    repeat_type: existing?.repeat_type ?? 'repeat',
+    repeat_type: once ? 'single' : isOnceSchedule(existing) ? 'repeat' : existing?.repeat_type ?? 'repeat',
   };
+  if (once) {
+    // A later date the schedule already had (set elsewhere) stays; otherwise the next start time.
+    const next = nextScheduleDate(draft.time, now, timeZone);
+    const previousDate = isOnceSchedule(existing) ? existing?.start_date : undefined;
+    payload.start_date = previousDate && previousDate > next ? previousDate : next;
+  } else if (isOnceSchedule(existing)) {
+    // A one-time schedule that now repeats: drop its date so it starts today.
+    payload.start_date = null;
+  }
   if (existing) payload.entity_id = existing.entity_id;
   if (existing?.name) payload.name = existing.name;
   return payload;
