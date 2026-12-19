@@ -32,6 +32,7 @@ const en = {
   sectionAdvanced: 'Advanced: entities',
   namePlaceholder: 'Use the vacuum name',
   cardLanguage: 'Card language',
+  scheduleTimeFormat: 'Schedule clock format',
   vacuum: 'Vacuum',
   mopOnly: 'Show Mop only (only if your Roborock app offers it)',
   vacuumModeFallback: 'Use the deprecated Vacuum-mode fallback (Home Assistant 2026.7 and older; untick to remove)',
@@ -259,6 +260,7 @@ const nl: Dictionary = {
   sectionAdvanced: 'Geavanceerd: entiteiten',
   namePlaceholder: 'Naam van de stofzuiger gebruiken',
   cardLanguage: 'Taal van de kaart',
+  scheduleTimeFormat: 'Tijdnotatie voor schema’s',
   vacuum: 'Stofzuiger',
   mopOnly: 'Alleen dweilen tonen (alleen als je Roborock-app het aanbiedt)',
   vacuumModeFallback: 'Verouderde stofzuigmodus-terugval gebruiken (Home Assistant 2026.7 en ouder; vink uit om te verwijderen)',
@@ -483,6 +485,7 @@ const pl: Dictionary = {
   sectionAdvanced: 'Zaawansowane: encje',
   namePlaceholder: 'Użyj nazwy odkurzacza',
   cardLanguage: 'Język karty',
+  scheduleTimeFormat: 'Format zegara harmonogramu',
   vacuum: 'Odkurzacz',
   mopOnly: 'Pokaż tylko mopowanie (tylko jeśli aplikacja Roborock to oferuje)',
   vacuumModeFallback: 'Użyj przestarzałego trybu zastępczego odkurzania (Home Assistant 2026.7 i starsze; odznacz, aby usunąć)',
@@ -707,6 +710,7 @@ const tr: Dictionary = {
   sectionAdvanced: 'Gelişmiş: varlıklar',
   namePlaceholder: 'Süpürgenin adını kullan',
   cardLanguage: 'Kart dili',
+  scheduleTimeFormat: 'Zamanlama saat biçimi',
   vacuum: 'Süpürge',
   mopOnly: 'Yalnızca paspas modunu göster (yalnızca Roborock uygulamanız sunuyorsa)',
   vacuumModeFallback: 'Eski süpürme modu yedeğini kullan (Home Assistant 2026.7 ve öncesi; kaldırmak için işareti kaldırın)',
@@ -931,6 +935,7 @@ const es: Dictionary = {
   sectionAdvanced: 'Avanzado: entidades',
   namePlaceholder: 'Usar el nombre de la aspiradora',
   cardLanguage: 'Idioma de la tarjeta',
+  scheduleTimeFormat: 'Formato de reloj de horarios',
   vacuum: 'Aspiradora',
   mopOnly: 'Mostrar solo fregado (si está disponible en la aplicación Roborock)',
   vacuumModeFallback: 'Usar el modo alternativo obsoleto de aspiración (Home Assistant 2026.7 o anterior; desmarca para quitarlo)',
@@ -1137,3 +1142,4 @@ export function editorLanguage(hass: Pick<HomeAssistant, 'locale'>, cardLanguage
 export function et(language: Language, key: EditorKey, values: Record<string, string | number> = {}): string {
   return (DICTIONARIES[language] ?? en)[key].replace(/\{(\w+)\}/g, (match, name: string) => (values[name] !== undefined ? String(values[name]) : match));
 }
+

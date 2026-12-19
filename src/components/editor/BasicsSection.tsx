@@ -29,6 +29,12 @@ export function BasicsSection(props: SectionProps) {
           {LANGUAGES.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
         </select>
       </label>
+      <label>{t('scheduleTimeFormat')}
+        <select value={config.time_format ?? '24h'} onChange={(event) => onChange({ ...config, time_format: event.target.value === '12h' ? '12h' : '24h' })}>
+          <option value="24h">24h</option>
+          <option value="12h">12h (AM/PM)</option>
+        </select>
+      </label>
       <label>{t('vacuum')}<EntityPicker hass={hass} domains={['vacuum']} value={config.entity} onChange={(entity) => entity && onChange({ ...config, entity })} /></label>
       <ModelNote {...props} />
       <label className="checkbox"><input type="checkbox" checked={config.enable_mop_only === true} onChange={(event) => onChange({ ...config, enable_mop_only: event.target.checked || undefined })} /> {t('mopOnly')}</label>
@@ -40,3 +46,4 @@ export function BasicsSection(props: SectionProps) {
     </>
   );
 }
+

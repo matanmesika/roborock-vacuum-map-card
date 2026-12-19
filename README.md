@@ -54,6 +54,8 @@ guesses room boundaries.
 | 🧩 **Visual editor** | Setup assistant, Re-detect, sections, Home Assistant's own pickers, lossless YAML round-tripping |
 | 🩹 **Diagnostics** | One click copies a redacted report for bug and model reports |
 
+**Schedule clock:** choose `24h` (default) or `12h` in the visual editor (Basics → Schedule clock format), or set `time_format: 12h` in YAML. Cleaning schedules have a start time only. With no weekdays selected, a new schedule runs once at the next start time in Home Assistant’s timezone; selected weekdays repeat weekly.
+
 <table>
   <tr>
     <td><img src="docs/screenshots/demo-mobile-dark.png" alt="Mobile, dark theme" width="260"></td>
@@ -214,3 +216,4 @@ unofficial community project and is not affiliated with or endorsed by Roborock.
 ## 📄 License
 
 [MIT](LICENSE) © [domidyon](https://github.com/domidyon)
+

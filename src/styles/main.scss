@@ -458,7 +458,19 @@ select option, select optgroup { color: #1c1c1e; background-color: #fff; }
 .schedule-form h4 { margin: 0 0 12px; font-size: 15px; }
 .schedule-form .mode-settings { margin-top: 14px; }
 .schedule-form .mode-settings > .app-field + .app-field { margin-top: 20px; }
-.schedule-time input { width: 100%; min-height: 46px; padding: 8px 12px; border: 1px solid var(--rvm-border); border-radius: 12px; color: var(--rvm-text); background: var(--rvm-surface); font: inherit; font-size: 18px; font-weight: 700; color-scheme: light dark; }
+.schedule-time-control { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 46px; padding: 8px 12px; border: 1px solid var(--rvm-border); border-radius: 12px; color: var(--rvm-text); background: var(--rvm-surface); font: inherit; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; }
+.schedule-time-control.active { border-color: var(--rvm-accent); }
+.schedule-time-control ha-icon { color: var(--rvm-muted); --mdc-icon-size: 21px; }
+.schedule-wheel-pop { align-self: center; box-sizing: border-box; width: min(100%, 290px); padding: 6px; margin-top: 4px; border: 1px solid var(--rvm-border); border-radius: 18px; background: color-mix(in srgb, var(--rvm-surface) 94%, transparent); backdrop-filter: blur(16px); }
+.schedule-wheel { position: relative; display: flex; align-items: center; justify-content: center; gap: 2px; height: 180px; border-radius: 14px; overflow: hidden; }
+.schedule-wheel-band { position: absolute; inset: 72px 4px auto; height: 36px; border-radius: 10px; background: color-mix(in srgb, var(--rvm-text) 12%, transparent); pointer-events: none; }
+.schedule-wheel-column { position: relative; height: 180px; width: 44px; min-width: 34px; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); }
+.schedule-wheel-column::-webkit-scrollbar { display: none; }
+.schedule-wheel-pad { height: 72px; }
+.schedule-wheel-item { box-sizing: border-box; height: 36px; line-height: 36px; text-align: center; scroll-snap-align: center; color: var(--rvm-text); font-size: 18px; font-variant-numeric: tabular-nums; opacity: .45; cursor: pointer; user-select: none; }
+.schedule-wheel-item.active { opacity: 1; font-weight: 700; }
+.schedule-wheel-unit { position: relative; color: var(--rvm-text); font-size: 12px; font-weight: 600; }
+.schedule-once-hint { color: var(--rvm-muted); font-size: 12px; }
 .schedule-days { gap: 2px; padding: 3px; }
 .schedule-days button { padding: 7px 1px; font-size: 11.5px; text-overflow: clip; }
 .schedule-days button.active { color: var(--rvm-on-accent); background: var(--rvm-accent); }
@@ -714,3 +726,4 @@ button:focus-visible, select:focus-visible, input:focus-visible, .room-hitbox:fo
 .card-banner.error, .preflight.blocking, .editor-errors { color: var(--rvm-tone); }
 // A running dock action shows its live timer under the Stop label.
 .dock-actions small.dock-timer { color: var(--rvm-on-accent, var(--rvm-accent)); font-weight: 600; font-variant-numeric: tabular-nums; }
+
